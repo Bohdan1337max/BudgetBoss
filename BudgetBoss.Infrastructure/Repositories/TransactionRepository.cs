@@ -10,7 +10,7 @@ public class TransactionRepository(BudgetBossDbContext context) :  ITransactionR
     
     private readonly BudgetBossDbContext _context = context;
     
-    public async Task<Transaction> AddTransactionAsync(Transaction transaction)
+    public async Task<Transaction?> AddTransactionAsync(Transaction transaction)
     {
         
         await _context.Transactions.AddAsync(transaction);
@@ -30,7 +30,7 @@ public class TransactionRepository(BudgetBossDbContext context) :  ITransactionR
         if(transactionToDelete == null)
             return false;
         
-        transactionToDelete.DeletedAt = DateTime.UtcNow;
+        transactionToDelete.DeletedAt = DateTimeOffset.UtcNow;
         await _context.SaveChangesAsync();
         
         return true;
@@ -56,6 +56,16 @@ public class TransactionRepository(BudgetBossDbContext context) :  ITransactionR
         return transactions;
     }
 
+    public async Task<List<Transaction>> GetAllTransactionsByCategoryAndMonthAsync(Guid workspaceId, Guid categoryId, DateOnly month)
+    {
+        var transactions =  await _context.Transactions.Where(t => t.WorkspaceId == workspaceId && t.CategoryId == categoryId && t.Date.Month == month.Month)
+            .Include(t => t.CreatedByUser)
+            .Include(t => t.Category)
+            .ToListAsync();
+        
+        return transactions;
+    }
+
     public async Task<Transaction?> GetTransactionByIdAsync(Guid workspaceId, Guid id)
     {
         var transaction = await _context.Transactions
@@ -71,7 +81,8 @@ public class TransactionRepository(BudgetBossDbContext context) :  ITransactionR
         if(transactionToUpdate == null)
             return null;
         
-        //TODO Update
+        transactionToUpdate.CategoryId = transaction.CategoryId;
+        transactionToUpdate.Date = transaction.Date;
         transactionToUpdate.Description = transaction.Description;
         transactionToUpdate.Amount = transaction.Amount;
         

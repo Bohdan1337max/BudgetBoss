@@ -12,5 +12,5 @@ public class TransactionResponseDto
     
     public CategoryResponseDto? Category { get; set; }
     
-    public string CreatorName { get; set; }
+    public string CreatorName { get; set; } = null!;
 }

@@ -8,24 +8,32 @@ namespace BudgetBoss.Controllers;
 public class TransactionController(ITransactionService transactionService) : ControllerBase
 {
         
-    [HttpPost("create/{workspaceId:guid}/creator{creatorId:guid}")]
+    [HttpPost("create/{workspaceId:guid}/creator/{creatorId:guid}")]
     public async Task<IActionResult> CreateTransaction(TransactionRequestDto request, Guid workspaceId, Guid creatorId)
     {
         var response = await transactionService.CreateTransactionAsync(request, workspaceId, creatorId);
+        
+        if(response == null)
+            return NotFound();
+        
         return Ok(response);
     }
     
-    [HttpGet("all-transactions/{workspaceId:guid}/category{categoryId:guid}")]
+    [HttpGet]
     public async Task<IActionResult> GetAllTransactionsByCategory(Guid workspaceId, Guid categoryId)
     {
         var response = await transactionService.GetAllTransactionsByCategoryAsync(workspaceId, categoryId);
         return Ok(response);
     }
     
-    [HttpGet("workspace/{workspaceId:guid}/transaction{transactionId:guid}")]
-    public async Task<IActionResult> GetAllTransactionsById(Guid workspaceId, Guid transactionId)
+    [HttpGet("workspace/{workspaceId:guid}/transaction/{transactionId:guid}")]
+    public async Task<IActionResult> GetTransactionById(Guid workspaceId, Guid transactionId)
     {
         var response = await transactionService.GetTransactionByIdAsync(workspaceId, transactionId);
+        
+        if(response == null)
+            return NotFound();
+        
         return Ok(response);
     }
     
@@ -56,7 +64,7 @@ public class TransactionController(ITransactionService transactionService) : Con
         if(response == false)
             return NotFound();
         
-        return Ok(new { Message = "Transaction deleted successfully" });;
+        return Ok(new { Message = "Transaction deleted successfully" });
     }
     
 }

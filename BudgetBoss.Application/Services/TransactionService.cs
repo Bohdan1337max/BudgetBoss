@@ -12,12 +12,16 @@ public class TransactionService(ITransactionRepository transactionRepository, IM
     private readonly IMapper _mapper = mapper;
     private readonly ITransactionRepository _transactionRepository = transactionRepository;
 
-    public async Task<TransactionResponseDto> CreateTransactionAsync(TransactionRequestDto transactionRequestDto, Guid workspaceId, Guid creatorId)
+    public async Task<TransactionResponseDto?> CreateTransactionAsync(TransactionRequestDto transactionRequestDto, Guid workspaceId, Guid creatorId)
     {
         var request = _mapper.Map<TransactionRequestDto, Transaction>(transactionRequestDto);
         request.WorkspaceId = workspaceId;
         request.CreatedByUserId = creatorId;
         var response = await _transactionRepository.AddTransactionAsync(request);
+
+        if (response == null)
+            return null;
+            
         return _mapper.Map<Transaction, TransactionResponseDto>(response);            
             
     }
@@ -40,6 +44,9 @@ public class TransactionService(ITransactionRepository transactionRepository, IM
     {
         var response = await _transactionRepository.GetTransactionByIdAsync(workspaceId, id);
         
+        if(response == null)
+            return null;
+        
         return _mapper.Map<Transaction, TransactionResponseDto>(response);
     }
 
@@ -52,6 +59,15 @@ public class TransactionService(ITransactionRepository transactionRepository, IM
         var response = await _transactionRepository.UpdateTransactionAsync(request);
         
         return response == null ? null : _mapper.Map<Transaction, TransactionResponseDto>(response);
+    }
+
+    public async Task<decimal> GetTotalSpentAsync(Guid workspaceId, Guid categoryId, DateOnly month)
+    {
+       var response = await this._transactionRepository.GetAllTransactionsByCategoryAndMonthAsync(workspaceId, categoryId, month);
+
+       var totalSpent = response.Sum(t => t.Amount);
+       
+       return totalSpent;
     }
 
     public async Task<bool> DeleteTransactionAsync(Guid workspaceId, Guid id)
